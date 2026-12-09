@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VerdantStay — Nature Eco-Retreat &amp; Cabin Reservations</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#dashboard" class="brand" data-nav="dashboard">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+          </svg>
+        </span>
+        <span>Verdant<strong>Stay</strong></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main Navigation">
+        <button type="button" class="nav-btn active" data-nav="dashboard">Dashboard</button>
+        <button type="button" class="nav-btn" data-nav="listings">Nature Stays</button>
+        <button type="button" class="nav-btn" data-nav="reserve">Reserve</button>
+        <button type="button" class="nav-btn" data-nav="records">Reservations</button>
+        <button type="button" class="nav-btn" data-nav="about">About &amp; Help</button>
+      </nav>
+
+      <div class="nav-actions">
+        <span id="admin-badge" class="admin-badge hidden">Admin Mode</span>
+        <button type="button" id="open-admin-btn" class="btn btn-outline btn-sm">Admin Login</button>
+        <button type="button" id="logout-admin-btn" class="btn btn-danger btn-sm hidden">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Feedback Banner -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <main class="container main-content">
+    <!-- SECTION 1: HOME / DASHBOARD -->
+    <section id="view-dashboard" class="view-section active">
+      <div class="hero-card">
+        <div class="hero-text">
+          <span class="pill">Eco-Retreats &bull; Forest Cabins &bull; Mountain Glamping</span>
+          <h1>Escape into Nature, Reserve Your Sanctuary</h1>
+          <p>
+            Browse curated off-grid cabins, lakeside A-frames, and bamboo treehouses.
+            Check real-time availability, calculate stay totals transparently, and manage your bookings in one place.
+          </p>
+          <div class="hero-buttons">
+            <button type="button" class="btn btn-primary" data-nav="listings">Explore Nature Stays</button>
+            <button type="button" class="btn btn-secondary" data-nav="reserve">Book a Cabin Now</button>
+          </div>
+        </div>
+        <div class="hero-photo-wrap">
+          <img
+            src="https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=900&q=80"
+            alt="A-frame wooden cabin surrounded by evergreen pine trees in the forest"
+            class="hero-photo"
+          />
+          <span class="cabin-badge">100% Eco-Certified Nature Stays</span>
+        </div>
+      </div>
+
+      <!-- Quick Stats Summary -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">Available Nature Stays</span>
+          <strong class="stat-value" id="stat-stays">6</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Total Saved Reservations</span>
+          <strong class="stat-value" id="stat-total">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Confirmed Bookings</span>
+          <strong class="stat-value" id="stat-confirmed">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">System Role</span>
+          <strong class="stat-value" id="stat-role">Guest User</strong>
+        </div>
+      </div>
+
+      <!-- Featured Stays Preview -->
+      <div class="section-header">
+        <h2>Featured Nature Sanctuaries</h2>
+        <button type="button" class="btn btn-link" data-nav="listings">View all stays &rarr;</button>
+      </div>
+      <div id="featured-grid" class="cards-grid"></div>
+    </section>
+
+    <!-- SECTION 2: SERVICES / LISTINGS -->
+    <section id="view-listings" class="view-section">
+      <div class="section-header">
+        <div>
+          <h2>Nature Stays &amp; Eco-Cabins</h2>
+          <p class="subtitle">Filter by ecosystem type and select a property to begin your reservation.</p>
+        </div>
+        <div class="filter-group">
+          <label for="category-filter" class="sr-only">Filter by Ecosystem</label>
+          <select id="category-filter" class="input-control">
+            <option value="All">All Ecosystems</option>
+            <option value="Forest Cabin">Forest Cabins</option>
+            <option value="Treehouse">Treehouses</option>
+            <option value="Lakeside">Lakeside Retreats</option>
+            <option value="Mountain Glamping">Mountain Glamping</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="listings-grid" class="cards-grid"></div>
+    </section>
+
+    <!-- SECTION 3: TRANSACTION FORM (RESERVATION) -->
+    <section id="view-reserve" class="view-section">
+      <div class="section-header">
+        <div>
+          <h2 id="form-heading">Create a Nature Stay Reservation</h2>
+          <p class="subtitle">Past dates and conflicting overlapping dates on the same stay are automatically prevented.</p>
+        </div>
+      </div>
+
+      <div class="reserve-layout">
+        <form id="reservation-form" class="card form-card" novalidate>
+          <input type="hidden" id="edit-ref-id" value="" />
+
+          <div class="form-group">
+            <label for="stay-select">Select Nature Stay <span class="req">*</span></label>
+            <select id="stay-select" class="input-control" required></select>
+            <small class="error-msg" id="err-stay"></small>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="checkin-date">Check-In Date <span class="req">*</span></label>
+              <input type="date" id="checkin-date" class="input-control" required />
+              <small class="error-msg" id="err-checkin"></small>
+            </div>
+
+            <div class="form-group">
+              <label for="checkout-date">Check-Out Date <span class="req">*</span></label>
+              <input type="date" id="checkout-date" class="input-control" required />
+              <small class="error-msg" id="err-checkout"></small>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="guest-name">Full Name <span class="req">*</span></label>
+              <input type="text" id="guest-name" class="input-control" placeholder="e.g., Hanna Treyes" required />
+              <small class="error-msg" id="err-name"></small>
+            </div>
+
+            <div class="form-group">
+              <label for="guest-email">Email Address <span class="req">*</span></label>
+              <input type="email" id="guest-email" class="input-control" placeholder="hanna@example.com" required />
+              <small class="error-msg" id="err-email"></small>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="guest-phone">Contact Number <span class="req">*</span></label>
+              <input type="tel" id="guest-phone" class="input-control" placeholder="09171234567" required />
+              <small class="error-msg" id="err-phone"></small>
+            </div>
+
+            <div class="form-group">
+              <label for="guest-count">Number of Guests <span class="req">*</span></label>
+              <input type="number" id="guest-count" class="input-control" min="1" max="10" value="2" required />
+              <small class="error-msg" id="err-guests"></small>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="special-requests">Eco-Preferences / Special Requests (Optional)</label>
+            <textarea id="special-requests" class="input-control" rows="2" placeholder="e.g., Bonfire firewood bundle, vegetarian breakfast basket..."></textarea>
+          </div>
+
+          <div id="conflict-alert" class="alert-box hidden" role="alert"></div>
+
+          <div class="form-actions">
+            <button type="submit" id="submit-booking-btn" class="btn btn-primary">Confirm Reservation</button>
+            <button type="button" id="cancel-edit-btn" class="btn btn-secondary hidden">Cancel Edit</button>
+          </div>
+        </form>
+
+        <!-- Live Price Summary Card -->
+        <aside class="card summary-sidebar">
+          <h3>Booking Breakdown</h3>
+          <div id="preview-stay-info" class="preview-stay">
+            <img id="prev-image" src="" alt="Selected nature stay preview" class="preview-thumb" />
+            <div class="preview-meta">
+              <strong id="prev-title">Select a stay</strong>
+              <span id="prev-location" class="subtitle">Location</span>
+              <span id="prev-capacity" class="pill-sm">Max 4 guests</span>
+            </div>
+          </div>
+
+          <div class="price-lines">
+            <div class="price-row">
+              <span>Nightly Rate</span>
+              <span id="prev-rate">&#8369;0</span>
+            </div>
+            <div class="price-row">
+              <span>Duration</span>
+              <span id="prev-nights">0 nights</span>
+            </div>
+            <div class="price-row">
+              <span>Eco-Conservation &amp; Cleaning Fee</span>
+              <span id="prev-fee">&#8369;500</span>
+            </div>
+            <hr />
+            <div class="price-row total-row">
+              <span>Estimated Total</span>
+              <span id="prev-total">&#8369;0</span>
+            </div>
+          </div>
+
+          <p class="demo-note">
+            * Prototype Notice: Payment calculation and availability checks are simulated locally in your browser.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 4: CONFIRMATION SUMMARY -->
+    <section id="view-confirmation" class="view-section">
+      <div class="card confirmation-card">
+        <div class="confirm-icon">&#10003;</div>
+        <span class="pill">Reservation Confirmed</span>
+        <h2>Your Nature Escape is Booked!</h2>
+        <p class="subtitle">Keep your reference number below to view, modify, or manage your reservation.</p>
+
+        <div id="confirmation-details" class="receipt-box"></div>
+
+        <div class="hero-buttons" style="justify-content: center; margin-top: 1.5rem;">
+          <button type="button" class="btn btn-primary" data-nav="records">View All Reservations</button>
+          <button type="button" class="btn btn-secondary" data-nav="listings">Book Another Stay</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: RECORDS MANAGEMENT & ADMIN CONTROLS -->
+    <section id="view-records" class="view-section">
+      <div class="section-header">
+        <div>
+          <h2>Saved Reservations &amp; Records</h2>
+          <p class="subtitle">Search by reference ID, guest name, or stay. Guests can update/cancel; Admins can approve, check-in, or delete records.</p>
+        </div>
+        <div class="records-toolbar">
+          <label for="search-records" class="sr-only">Search reservations</label>
+          <input type="search" id="search-records" class="input-control" placeholder="Search ref #, guest, or cabin..." />
+
+          <label for="status-filter" class="sr-only">Filter by status</label>
+          <select id="status-filter" class="input-control">
+            <option value="All">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Confirmed">Confirmed</option>
+            <option value="Checked-In">Checked-In</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Admin Control Strip (Visible only when Admin is logged in) -->
+      <div id="admin-toolbar" class="admin-panel hidden">
+        <div>
+          <strong>Admin Control Panel Active:</strong> You can change booking statuses, permanently delete records, or reset sample data.
+        </div>
+        <button type="button" id="reset-demo-btn" class="btn btn-outline btn-sm">Reset Sample Records</button>
+      </div>
+
+      <div class="card table-wrapper">
+        <table class="records-table">
+          <thead>
+            <tr>
+              <th>Ref #</th>
+              <th>Nature Stay</th>
+              <th>Guest Details</th>
+              <th>Check-In &rarr; Check-Out</th>
+              <th>Guests</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="records-tbody"></tbody>
+        </table>
+        <div id="empty-records" class="empty-state hidden">
+          No matching reservations found. Try clearing your search filter or create a new booking.
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: ABOUT / HELP -->
+    <section id="view-about" class="view-section">
+      <div class="card about-card">
+        <h2>About VerdantStay &amp; User Guide</h2>
+        <p>
+          <strong>VerdantStay</strong> is a front-end nature sanctuary and eco-cabin reservation prototype designed to streamline off-grid retreat bookings while preventing scheduling conflicts.
+        </p>
+
+        <div class="about-grid">
+          <div class="about-block">
+            <h3>How to Reserve a Stay</h3>
+            <ol>
+              <li>Open <strong>Nature Stays</strong> to compare cabins, guest capacities, and nightly rates.</li>
+              <li>Click <strong>Reserve Stay</strong> on your chosen property (or go directly to the <strong>Reserve</strong> tab).</li>
+              <li>Enter valid future check-in/check-out dates and guest information.</li>
+              <li>Submit to receive an instant reference number and booking receipt.</li>
+            </ol>
+          </div>
+
+          <div class="about-block">
+            <h3>Business Rules &amp; Credits</h3>
+            <ul>
+              <li><strong>No Past Dates:</strong> Check-in dates earlier than today are blocked.</li>
+              <li><strong>No Double-Booking:</strong> Overlapping date ranges for the same stay are rejected automatically.</li>
+              <li><strong>Local Persistence:</strong> All records are saved in browser <code>localStorage</code> and persist across page refreshes.</li>
+              <li><strong>Media Credits:</strong> Nature cabin and retreat photographs sourced from Unsplash for educational demonstration.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="admin-hint-box">
+          <strong>Administrator Access (For Testing &amp; Demonstration):</strong><br />
+          Click <em>Admin Login</em> in the top navigation bar and use Username: <code>admin</code> &bull; Password: <code>admin123</code> to unlock status updates (Pending, Confirmed, Checked-In, Cancelled) and permanent record deletion.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Simple Admin Login Modal -->
+  <div id="admin-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="admin-modal-title">Admin Login</h3>
+        <button type="button" id="close-admin-modal" class="close-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <p class="subtitle">Sign in to manage booking statuses and delete records.</p>
+
+      <form id="admin-login-form" novalidate>
+        <div class="form-group">
+          <label for="admin-user">Username</label>
+          <input type="text" id="admin-user" class="input-control" placeholder="username" required />
+        </div>
+        <div class="form-group">
+          <label for="admin-pass">Password</label>
+          <input type="password" id="admin-pass" class="input-control" placeholder="password" required />
+        </div>
+        <small id="admin-login-error" class="error-msg"></small>
+        <button type="submit" class="btn btn-primary full-width">Sign In as Admin</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
